@@ -18,7 +18,7 @@ class OverlayInspirationCard extends StatefulWidget {
   final OverlayInspirationCardModel data;
   final PariyattiDatabase database;
 
-  OverlayInspirationCard(this.data, this.database, {Key key}) : super(key: key);
+  OverlayInspirationCard(this.data, this.database, {Key? key}) : super(key: key);
 
   @override
   _OverlayInspirationCardState createState() => _OverlayInspirationCardState();
@@ -31,16 +31,17 @@ class _OverlayInspirationCardState extends State<OverlayInspirationCard> {
   Future<Uint8List> _getImageWithText() async {
     try {
       RenderRepaintBoundary boundary =
-          _renderKey.currentContext.findRenderObject();
+          _renderKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
       ui.Image image = await boundary.toImage(pixelRatio: 3.0);
       ByteData byteData =
-          await image.toByteData(format: ui.ImageByteFormat.png);
+          await image.toByteData(format: ui.ImageByteFormat.png) as ByteData;
       var pngBytes = byteData.buffer.asUint8List();
       return pngBytes;
     } catch (e) {
       print(e);
+      throw e;
     }
-    return null;
+    // was: return null;
   }
 
   @override
@@ -83,7 +84,7 @@ class _OverlayInspirationCardState extends State<OverlayInspirationCard> {
                   vertical: 12.0,
                 ),
                 child: Text(
-                  widget.data.header.toUpperCase(),
+                  widget.data.header?.toUpperCase() ?? "<header was empty>",
                   style: TextStyle(
                     inherit: true,
                     fontSize: 14.0,
@@ -134,7 +135,7 @@ class _OverlayInspirationCardState extends State<OverlayInspirationCard> {
                           child: Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Text(
-                              widget.data.text,
+                              widget.data.text ?? "<inspiration text was empty>",
                               style: TextStyle(
                                   inherit: true,
                                   fontSize: 20.0,
@@ -142,7 +143,8 @@ class _OverlayInspirationCardState extends State<OverlayInspirationCard> {
                                   fontFamily: 'Serif',
                                   color: Color(int.tryParse(widget
                                           .data.textColor
-                                          .replaceFirst('#', '0xFF')) ??
+                                          ?.replaceFirst('#', '0xFF')
+                                          ?? "0xFFFFFFFF") ??
                                       0xFFFFFFFF)),
                             ),
                           ),
@@ -160,14 +162,15 @@ class _OverlayInspirationCardState extends State<OverlayInspirationCard> {
                     visible: widget.data.isBookmarkable,
                   ),
                   ShareButton(
-                    onPressed: loaded
+                    onPressed:
+                    loaded
                         ? () async {
                             Uint8List imageData = await _getImageWithText();
                             final String extension =
                                 extractFileExtension(widget.data.imageUrl);
                             await WcFlutterShare.share(
                               sharePopupTitle:
-                                  strings['en'].labelShareInspiration,
+                                  AppStrings.get().labelShareInspiration,
                               mimeType: 'image/$extension',
                               fileName: '${widget.data.header}.$extension',
                               bytesOfFile: imageData,
