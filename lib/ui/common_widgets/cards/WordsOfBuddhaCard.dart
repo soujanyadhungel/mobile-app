@@ -217,11 +217,6 @@ class _WordsOfBuddhaCardState extends State<WordsOfBuddhaCard> {
   }
 
   AudioButton buildAudioButton() {
-    // return AudioButton(
-    //   onPressed: loaded == true ? () async {
-    //     playStop();
-    //   } : null,
-    // );
     return AudioButton(audioUrl: _audioUrl);
   }
 
